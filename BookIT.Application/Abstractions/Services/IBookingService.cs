@@ -36,6 +36,11 @@ public interface IBookingService
         BookingDTO bookingDto,
         CancellationToken cancellationToken);
 
+    Task<bool> UpdateBookingStatusAsync(
+        long bookingId,
+        BookIT.Domain.Enums.BookingStatus status,
+        CancellationToken cancellationToken);
+
     Task<bool> CancelPublicBookingAsync(
         Guid publicToken,
         CancellationToken cancellationToken);

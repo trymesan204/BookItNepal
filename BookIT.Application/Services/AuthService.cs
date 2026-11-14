@@ -26,7 +26,7 @@ public sealed class AuthService(
             organizationId,
             cancellationToken);
 
-        if (staff is null || !passwordHasher.Verify(loginDto.Password, staff.PasswordHash))
+        if (staff is null || !staff.IsActive || !passwordHasher.Verify(loginDto.Password, staff.PasswordHash))
         {
             return null;
         }
@@ -77,6 +77,11 @@ public sealed class AuthService(
         }
 
         var staff = storedToken.Staff;
+        if (!staff.IsActive)
+        {
+            await refreshTokenRepository.RevokeAllActiveForStaffAsync(staff.Id, now, cancellationToken);
+            return null;
+        }
         var accessToken = tokenService.CreateToken(staff.Id, staff.OrganizationId, staff.StaffType);
         var refreshToken = tokenService.CreateRefreshToken();
         var expiresAt = now.Add(RefreshTokenLifetime);

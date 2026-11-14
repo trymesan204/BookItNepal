@@ -13,6 +13,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(service => service.Name).HasMaxLength(200).IsRequired();
         builder.Property(service => service.Price).HasPrecision(12, 2).IsRequired();
         builder.Property(service => service.DurationInMinutes).IsRequired();
+        builder.Property(service => service.IsActive).HasDefaultValue(true).IsRequired();
         builder.HasOne(service => service.Organization)
             .WithMany(organization => organization.Services)
             .HasForeignKey(service => service.OrganizationId)

@@ -7,6 +7,7 @@ public sealed record StaffDTO(
 	string Name,
 	string PhoneNumber,
 	string Password,
-	StaffType StaffType);
+	StaffType StaffType,
+	bool IsActive = true);
 
 public sealed record PublicStaffDTO(long Id, string Name);

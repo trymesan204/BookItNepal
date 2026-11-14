@@ -132,6 +132,26 @@ public sealed class BookingService(
         return true;
     }
 
+    public async Task<bool> UpdateBookingStatusAsync(
+        long bookingId,
+        BookingStatus status,
+        CancellationToken cancellationToken)
+    {
+        var booking = await bookingRepository.GetByOrganizationIdAndBookingIdAsync(
+            GetOrganizationId(),
+            bookingId,
+            cancellationToken);
+        if (booking is null)
+        {
+            return false;
+        }
+
+        booking.Status = status;
+        bookingRepository.Update(booking);
+        await bookingRepository.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     public async Task<bool> CancelPublicBookingAsync(
         Guid publicToken,
         CancellationToken cancellationToken)
@@ -165,6 +185,10 @@ public sealed class BookingService(
             booking.StartTimeMinutes,
             booking.EndTimeMinutes,
             booking.Status,
-            booking.PublicToken);
+            booking.PublicToken,
+            booking.Customer?.Name ?? "",
+            booking.Customer?.PhoneNumber ?? "",
+            booking.Service?.Name ?? "",
+            booking.Staff?.Name ?? "");
     }
 }

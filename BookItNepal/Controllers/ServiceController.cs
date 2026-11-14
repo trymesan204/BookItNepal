@@ -98,5 +98,28 @@ public sealed class ServiceController(IServiceManagementService serviceManagemen
         {
             return Problem("Unable to delete the service.");
         }
+
+    }
+
+    [HttpPut("{serviceId:long}/active")]
+    public async Task<IActionResult> SetActive(
+        long serviceId,
+        SetServiceActiveRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var updated = await serviceManagementService.SetServiceActiveAsync(
+                serviceId,
+                request.IsActive,
+                cancellationToken);
+            return updated ? NoContent() : NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
     }
 }
+
+public sealed record SetServiceActiveRequest(bool IsActive);

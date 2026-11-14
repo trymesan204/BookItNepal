@@ -26,4 +26,9 @@ public interface IServiceManagementService
     Task<bool> DeleteServiceByOrganizationAsync(
         long serviceId,
         CancellationToken cancellationToken);
+
+    Task<bool> SetServiceActiveAsync(
+        long serviceId,
+        bool isActive,
+        CancellationToken cancellationToken);
 }

@@ -33,7 +33,7 @@ public sealed class ServiceRepository(BookItDbContext dbContext) : IServiceRepos
     {
         return dbContext.Services
             .AsNoTracking()
-            .Where(service => service.OrganizationId == organizationId)
+            .Where(service => service.OrganizationId == organizationId && service.IsActive)
             .ToListAsync(cancellationToken);
     }
 

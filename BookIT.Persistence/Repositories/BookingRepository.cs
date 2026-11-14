@@ -13,6 +13,9 @@ public sealed class BookingRepository(BookItDbContext dbContext) : IBookingRepos
     {
         return dbContext.Bookings
             .AsNoTracking()
+            .Include(booking => booking.Customer)
+            .Include(booking => booking.Service)
+            .Include(booking => booking.Staff)
             .Where(booking => booking.OrganizationId == organizationId)
             .ToListAsync(cancellationToken);
     }
@@ -22,7 +25,11 @@ public sealed class BookingRepository(BookItDbContext dbContext) : IBookingRepos
         long bookingId,
         CancellationToken cancellationToken)
     {
-        return dbContext.Bookings.SingleOrDefaultAsync(
+        return dbContext.Bookings
+            .Include(booking => booking.Customer)
+            .Include(booking => booking.Service)
+            .Include(booking => booking.Staff)
+            .SingleOrDefaultAsync(
             booking => booking.OrganizationId == organizationId && booking.Id == bookingId,
             cancellationToken);
     }
@@ -34,6 +41,9 @@ public sealed class BookingRepository(BookItDbContext dbContext) : IBookingRepos
     {
         return dbContext.Bookings
             .AsNoTracking()
+            .Include(booking => booking.Customer)
+            .Include(booking => booking.Service)
+            .Include(booking => booking.Staff)
             .Where(booking => booking.OrganizationId == organizationId && booking.StaffId == staffId)
             .ToListAsync(cancellationToken);
     }
@@ -45,6 +55,9 @@ public sealed class BookingRepository(BookItDbContext dbContext) : IBookingRepos
     {
         return dbContext.Bookings
             .AsNoTracking()
+            .Include(booking => booking.Customer)
+            .Include(booking => booking.Service)
+            .Include(booking => booking.Staff)
             .Where(booking => booking.OrganizationId == organizationId && booking.CustomerId == customerId)
             .ToListAsync(cancellationToken);
     }
@@ -56,13 +69,20 @@ public sealed class BookingRepository(BookItDbContext dbContext) : IBookingRepos
     {
         return dbContext.Bookings
             .AsNoTracking()
+            .Include(booking => booking.Customer)
+            .Include(booking => booking.Service)
+            .Include(booking => booking.Staff)
             .Where(booking => booking.OrganizationId == organizationId && booking.ServiceId == serviceId)
             .ToListAsync(cancellationToken);
     }
 
     public Task<Booking?> GetByPublicTokenAsync(Guid publicToken, CancellationToken cancellationToken)
     {
-        return dbContext.Bookings.SingleOrDefaultAsync(
+        return dbContext.Bookings
+            .Include(booking => booking.Customer)
+            .Include(booking => booking.Service)
+            .Include(booking => booking.Staff)
+            .SingleOrDefaultAsync(
             booking => booking.PublicToken == publicToken,
             cancellationToken);
     }

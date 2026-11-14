@@ -14,7 +14,7 @@ public sealed class StaffService(
     public async Task<List<StaffDTO>> GetStaffByOrganizationAsync(CancellationToken cancellationToken)
     {
         var staff = await staffRepository.GetByOrganizationIdAsync(GetOrganizationId(), cancellationToken);
-        return staff.Select(ToDTO).ToList();
+        return staff.Select(ToDTO).OrderByDescending(member => member.IsActive).ThenBy(member => member.Name).ToList();
     }
 
     public async Task<StaffDTO?> GetStaffByOrganizationAndStaffIdAsync(
@@ -29,7 +29,10 @@ public sealed class StaffService(
         CancellationToken cancellationToken)
     {
         var staff = await staffRepository.GetByOrganizationIdAsync(GetOrganizationId(), cancellationToken);
-        return staff.Select(staffMember => new PublicStaffDTO(staffMember.Id, staffMember.Name)).ToList();
+        return staff
+            .Where(staffMember => staffMember.IsActive)
+            .Select(staffMember => new PublicStaffDTO(staffMember.Id, staffMember.Name))
+            .ToList();
     }
 
     public async Task<StaffDTO> CreateStaffAsync(
@@ -85,7 +88,25 @@ public sealed class StaffService(
             return false;
         }
 
-        staffRepository.Remove(staff);
+        staff.IsActive = false;
+        staffRepository.Update(staff);
+        await staffRepository.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> SetStaffActiveAsync(
+        long staffId,
+        bool isActive,
+        CancellationToken cancellationToken)
+    {
+        var staff = await staffRepository.GetByOrganizationIdAndStaffIdAsync(
+            GetOrganizationId(),
+            staffId,
+            cancellationToken);
+        if (staff is null) return false;
+
+        staff.IsActive = isActive;
+        staffRepository.Update(staff);
         await staffRepository.SaveChangesAsync(cancellationToken);
         return true;
     }
@@ -103,6 +124,7 @@ public sealed class StaffService(
             staff.Name,
             staff.PhoneNumber,
             string.Empty,
-            staff.StaffType);
+            staff.StaffType,
+            staff.IsActive);
     }
 }

@@ -26,4 +26,9 @@ public interface IStaffService
     Task<bool> DeleteStaffByOrganizationAsync(
         long staffId,
         CancellationToken cancellationToken);
+
+    Task<bool> SetStaffActiveAsync(
+        long staffId,
+        bool isActive,
+        CancellationToken cancellationToken);
 }

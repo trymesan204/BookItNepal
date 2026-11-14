@@ -40,6 +40,7 @@ public sealed class ServiceManagementService(
             cancellationToken);
 
         return services
+            .Where(service => service.IsActive)
             .Select(service => new PublicServiceDTO(
                 service.Id,
                 service.Name,
@@ -103,7 +104,25 @@ public sealed class ServiceManagementService(
             return false;
         }
 
-        serviceRepository.Remove(service);
+        service.IsActive = false;
+        serviceRepository.Update(service);
+        await serviceRepository.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> SetServiceActiveAsync(
+        long serviceId,
+        bool isActive,
+        CancellationToken cancellationToken)
+    {
+        var service = await serviceRepository.GetByOrganizationIdAndServiceIdAsync(
+            GetOrganizationId(),
+            serviceId,
+            cancellationToken);
+        if (service is null) return false;
+
+        service.IsActive = isActive;
+        serviceRepository.Update(service);
         await serviceRepository.SaveChangesAsync(cancellationToken);
         return true;
     }
@@ -121,6 +140,7 @@ public sealed class ServiceManagementService(
             service.Name,
             service.Price,
             service.DurationInMinutes,
-            service.OrganizationId);
+            service.OrganizationId,
+            service.IsActive);
     }
 }

@@ -6,6 +6,7 @@ public class Service
     public required string Name { get; set; }
     public decimal Price { get; set; }
     public int DurationInMinutes { get; set; }
+    public bool IsActive { get; set; } = true;
     public long OrganizationId { get; set; }
 
     public Organization Organization { get; set; } = null!;

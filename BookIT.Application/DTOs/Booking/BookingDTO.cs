@@ -11,4 +11,8 @@ public sealed record BookingDTO(
 	int StartTimeMinutes,
 	int EndTimeMinutes,
 	BookingStatus Status,
-	Guid PublicToken);
+	Guid PublicToken,
+	string CustomerName = "",
+	string CustomerPhone = "",
+	string ServiceName = "",
+	string StaffName = "");

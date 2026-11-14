@@ -222,6 +222,12 @@ namespace BookIT.Persistence.Migrations
 
             modelBuilder.Entity("BookIT.Domain.Entities.Service", b =>
                 {
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
@@ -259,6 +265,12 @@ namespace BookIT.Persistence.Migrations
 
             modelBuilder.Entity("BookIT.Domain.Entities.Staff", b =>
                 {
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")

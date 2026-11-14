@@ -6,10 +6,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace BookItNepal.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Admin,Manager")]
+[Authorize]
 [Route("api/staff")]
 public sealed class StaffController(IStaffService staffService) : ControllerBase
 {
+    [Authorize(Roles = "Admin,Manager")]
     [HttpGet]
     public async Task<IActionResult> GetStaff(CancellationToken cancellationToken)
     {
@@ -28,6 +29,7 @@ public sealed class StaffController(IStaffService staffService) : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpGet("{staffId:long}")]
     public async Task<IActionResult> GetByStaffId(long staffId, CancellationToken cancellationToken)
     {
@@ -46,6 +48,7 @@ public sealed class StaffController(IStaffService staffService) : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Post(StaffDTO staffDto, CancellationToken cancellationToken)
     {
@@ -64,6 +67,7 @@ public sealed class StaffController(IStaffService staffService) : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{staffId:long}")]
     public async Task<IActionResult> Put(long staffId, StaffDTO staffDto, CancellationToken cancellationToken)
     {
@@ -82,6 +86,7 @@ public sealed class StaffController(IStaffService staffService) : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{staffId:long}")]
     public async Task<IActionResult> Delete(long staffId, CancellationToken cancellationToken)
     {
@@ -98,5 +103,26 @@ public sealed class StaffController(IStaffService staffService) : ControllerBase
         {
             return Problem("Unable to delete the staff member.");
         }
+
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{staffId:long}/active")]
+    public async Task<IActionResult> SetActive(
+        long staffId,
+        SetStaffActiveRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var updated = await staffService.SetStaffActiveAsync(staffId, request.IsActive, cancellationToken);
+            return updated ? NoContent() : NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
     }
 }
+
+public sealed record SetStaffActiveRequest(bool IsActive);

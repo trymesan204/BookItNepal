@@ -1,0 +1,38 @@
+1. Role enforcement on the backend, not just the UI
+
+Log in as Admin, Manager, and Staff, and confirm each sidebar shows only its allowed items.
+Then call the restricted endpoints directly as the wrong role (Postman, or curl with that role’s token). For example, a Manager calling POST /api/staff and a Staff user calling POST /api/services should both get 403. Hiding a menu item is not access control.
+
+2. Tenant isolation
+
+Create a second organization with its own admin.
+Logged in as Org B, try to read, edit, and deactivate Org A’s records by guessing IDs, such as PUT /api/services/{orgA-service-id}. Expect 404 or 403 every time.
+This is your most important test, because a leak here exposes one business’s customers to another.
+
+3. Token lifecycle
+
+Reload the page while logged in and confirm you stay logged in via silent refresh.
+Let the access token expire and confirm the next request recovers without a visible logout.
+After logout, try calling /auth/refresh with the old cookie. It should fail.
+
+4. Validation and error paths
+
+Send a negative price and a zero duration directly to the API. Validation must live on the server, not only in the form.
+Add a staff member with a phone number that already exists in the org. The (PhoneNumber, OrganizationId) constraint should return a friendly error, not a 500.
+Check the loading, error, and empty states on each page by stopping the backend.
+
+5. Deactivate behavior
+
+Deactivate a service that has bookings, and confirm history still renders.
+Confirm it disappears from the public services list.
+Check whether there is a way to reactivate it. The screenshot shows Deactivate but no visible Reactivate.
+
+6. Booking status rules
+
+Confirm the backend rejects invalid transitions, such as Cancelled to Completed.
+
+Three things I noticed in your screenshot
+
+“Service menu” button in the card header isn’t in the plan. Check that it does something and isn’t a dead control.
+“NEPAL · BUSINESS” under BookIt in the sidebar looks like placeholder text. It should show the logged-in organization’s name, or every tenant will see the same label.
+The footer note says bookings don’t store a price snapshot. That is accurate today and is the PriceAtBooking gap. Add the column before the dashboard, since revenue numbers depend on it.

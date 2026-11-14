@@ -9,6 +9,7 @@ public class Staff
     public required string PhoneNumber { get; set; }
     public required string PasswordHash { get; set; }
     public StaffType StaffType { get; set; }
+    public bool IsActive { get; set; } = true;
     public long OrganizationId { get; set; }
 
     public Organization Organization { get; set; } = null!;

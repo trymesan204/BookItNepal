@@ -5,7 +5,8 @@ public sealed record ServiceDTO(
 	string Name,
 	decimal Price,
 	int DurationInMinutes,
-	long OrganizationId);
+	long OrganizationId,
+	bool IsActive = true);
 
 public sealed record PublicServiceDTO(
 	long Id,
