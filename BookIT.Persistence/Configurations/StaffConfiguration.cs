@@ -15,6 +15,7 @@ public class StaffConfiguration : IEntityTypeConfiguration<Staff>
         builder.Property(staff => staff.PasswordHash).HasMaxLength(512).IsRequired();
         builder.Property(staff => staff.StaffType).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(staff => staff.IsActive).HasDefaultValue(true).IsRequired();
+        builder.Property(staff => staff.IsBookable).HasDefaultValue(true).IsRequired();
         builder.HasIndex(staff => new { staff.PhoneNumber, staff.OrganizationId }).IsUnique();
         builder.HasOne(staff => staff.Organization)
             .WithMany(organization => organization.Staff)

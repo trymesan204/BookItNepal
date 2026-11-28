@@ -12,6 +12,7 @@ public class Booking
     public DateOnly BookingDate { get; set; }
     public int StartTimeMinutes { get; set; }
     public int EndTimeMinutes { get; set; }
+    public decimal PriceAtBooking { get; set; }
     public BookingStatus Status { get; set; }
     public Guid PublicToken { get; set; }
 

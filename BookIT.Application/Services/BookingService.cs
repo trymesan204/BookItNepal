@@ -9,6 +9,7 @@ namespace BookIT.Application.Services;
 
 public sealed class BookingService(
     IBookingRepository bookingRepository,
+    IServiceRepository serviceRepository,
     IOrganizationContext organizationContext) : IBookingService
 {
     public async Task<List<BookingDTO>> GetBookingsByOrganizationAsync(CancellationToken cancellationToken)
@@ -74,15 +75,27 @@ public sealed class BookingService(
         BookingDTO bookingDto,
         CancellationToken cancellationToken)
     {
+        var organizationId = GetOrganizationId();
+        var service = await serviceRepository.GetByOrganizationIdAndServiceIdAsync(
+            organizationId,
+            bookingDto.ServiceId,
+            cancellationToken);
+
+        if (service is null)
+        {
+            throw new InvalidOperationException("The selected service does not exist in this organization.");
+        }
+
         var booking = new Booking
         {
-            OrganizationId = GetOrganizationId(),
+            OrganizationId = organizationId,
             CustomerId = bookingDto.CustomerId,
             ServiceId = bookingDto.ServiceId,
             StaffId = bookingDto.StaffId,
             BookingDate = bookingDto.BookingDate,
             StartTimeMinutes = bookingDto.StartTimeMinutes,
             EndTimeMinutes = bookingDto.EndTimeMinutes,
+            PriceAtBooking = service.Price,
             Status = BookingStatus.Pending,
             PublicToken = bookingDto.PublicToken == Guid.Empty
                 ? Guid.NewGuid()
@@ -184,6 +197,7 @@ public sealed class BookingService(
             booking.BookingDate,
             booking.StartTimeMinutes,
             booking.EndTimeMinutes,
+            booking.PriceAtBooking,
             booking.Status,
             booking.PublicToken,
             booking.Customer?.Name ?? "",

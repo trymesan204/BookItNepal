@@ -14,7 +14,7 @@ public sealed class StaffService(
     public async Task<List<StaffDTO>> GetStaffByOrganizationAsync(CancellationToken cancellationToken)
     {
         var staff = await staffRepository.GetByOrganizationIdAsync(GetOrganizationId(), cancellationToken);
-        return staff.Select(ToDTO).OrderByDescending(member => member.IsActive).ThenBy(member => member.Name).ToList();
+        return staff.Select(ToDTO).OrderByDescending(member => member.IsActive).ThenBy(member => member.IsBookable).ThenBy(member => member.Name).ToList();
     }
 
     public async Task<StaffDTO?> GetStaffByOrganizationAndStaffIdAsync(
@@ -30,7 +30,7 @@ public sealed class StaffService(
     {
         var staff = await staffRepository.GetByOrganizationIdAsync(GetOrganizationId(), cancellationToken);
         return staff
-            .Where(staffMember => staffMember.IsActive)
+            .Where(staffMember => staffMember.IsActive && staffMember.IsBookable)
             .Select(staffMember => new PublicStaffDTO(staffMember.Id, staffMember.Name))
             .ToList();
     }
@@ -39,13 +39,26 @@ public sealed class StaffService(
         StaffDTO staffDto,
         CancellationToken cancellationToken)
     {
+        var organizationId = GetOrganizationId();
+        var normalizedPhoneNumber = staffDto.PhoneNumber.Trim();
+        var existingStaff = await staffRepository.GetByOrganizationAndPhoneNumberAsync(
+            normalizedPhoneNumber,
+            organizationId,
+            cancellationToken);
+
+        if (existingStaff is not null)
+        {
+            throw new InvalidOperationException("A staff member with that phone number already exists in this organization.");
+        }
+
         var staff = new Staff
         {
             Name = staffDto.Name,
-            PhoneNumber = staffDto.PhoneNumber,
+            PhoneNumber = normalizedPhoneNumber,
             PasswordHash = passwordHasher.Hash(staffDto.Password),
             StaffType = staffDto.StaffType,
-            OrganizationId = GetOrganizationId()
+            IsBookable = staffDto.IsBookable,
+            OrganizationId = organizationId
         };
 
         await staffRepository.AddAsync(staff, cancellationToken);
@@ -58,15 +71,28 @@ public sealed class StaffService(
         StaffDTO staffDto,
         CancellationToken cancellationToken)
     {
-        var staff = await staffRepository.GetByOrganizationIdAndStaffIdAsync(GetOrganizationId(), staffId, cancellationToken);
+        var organizationId = GetOrganizationId();
+        var staff = await staffRepository.GetByOrganizationIdAndStaffIdAsync(organizationId, staffId, cancellationToken);
         if (staff is null)
         {
             return false;
         }
 
+        var normalizedPhoneNumber = staffDto.PhoneNumber.Trim();
+        var duplicateStaff = await staffRepository.GetByOrganizationAndPhoneNumberAsync(
+            normalizedPhoneNumber,
+            organizationId,
+            cancellationToken);
+
+        if (duplicateStaff is not null && duplicateStaff.Id != staff.Id)
+        {
+            throw new InvalidOperationException("A staff member with that phone number already exists in this organization.");
+        }
+
         staff.Name = staffDto.Name;
-        staff.PhoneNumber = staffDto.PhoneNumber;
+        staff.PhoneNumber = normalizedPhoneNumber;
         staff.StaffType = staffDto.StaffType;
+        staff.IsBookable = staffDto.IsBookable;
 
         if (!string.IsNullOrWhiteSpace(staffDto.Password))
         {
@@ -125,6 +151,7 @@ public sealed class StaffService(
             staff.PhoneNumber,
             string.Empty,
             staff.StaffType,
-            staff.IsActive);
+            staff.IsActive,
+            staff.IsBookable);
     }
 }

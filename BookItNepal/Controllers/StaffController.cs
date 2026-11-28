@@ -61,6 +61,10 @@ public sealed class StaffController(IStaffService staffService) : ControllerBase
         {
             return Unauthorized();
         }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("phone number", StringComparison.OrdinalIgnoreCase))
+        {
+            return Conflict(new { message = ex.Message });
+        }
         catch
         {
             return Problem("Unable to create the staff member.");
@@ -79,6 +83,10 @@ public sealed class StaffController(IStaffService staffService) : ControllerBase
         catch (UnauthorizedAccessException)
         {
             return Unauthorized();
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("phone number", StringComparison.OrdinalIgnoreCase))
+        {
+            return Conflict(new { message = ex.Message });
         }
         catch
         {

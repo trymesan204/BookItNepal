@@ -13,6 +13,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.Property(booking => booking.BookingDate).IsRequired();
         builder.Property(booking => booking.StartTimeMinutes).IsRequired();
         builder.Property(booking => booking.EndTimeMinutes).IsRequired();
+        builder.Property(booking => booking.PriceAtBooking).HasColumnType("numeric(18,2)").HasPrecision(18, 2).IsRequired();
         builder.Property(booking => booking.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(booking => booking.PublicToken).IsRequired();
         builder.HasIndex(booking => booking.PublicToken).IsUnique();
